@@ -1,6 +1,7 @@
 # Desarrollo Basado en Plataformas - 2026
 
 **Asignatura:** Desarrollo Basado en Plataformas  
+**Paralelo:** A  
 **Docente:** Ing. Tatiana Zambrano
 
 ## Integrantes
