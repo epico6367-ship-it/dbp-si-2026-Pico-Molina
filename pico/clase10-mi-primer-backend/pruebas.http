@@ -1,0 +1,30 @@
+@baseUrl = http://localhost:3000/api/productos
+
+### Listar productos
+GET {{baseUrl}}
+
+### Crear producto
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "nombre": "Cuaderno",
+  "descripcion": "Cuaderno universitario",
+  "precio": 3.5
+}
+
+### Consultar producto por ID
+GET {{baseUrl}}/1
+
+### Editar producto por ID
+PUT {{baseUrl}}/1
+Content-Type: application/json
+
+{
+  "nombre": "Cuaderno grande",
+  "descripcion": "Cuaderno universitario de 100 hojas",
+  "precio": 4.25
+}
+
+### Eliminar producto por ID
+DELETE {{baseUrl}}/1
