@@ -14,7 +14,7 @@
 
 | Carpeta | Descripción |
 | --- | --- |
-| `pico/clase10-mi-primer-backend` | Por completar: descripción del proyecto de Emilio. |
+| `pico/clase10-mi-primer-backend` | Catálogo de productos con API CRUD en Express y persistencia SQLite. |
 | `molina/clase10-mi-primer-backend` | Por completar: descripción del proyecto de Yeremy. |
 
 ## Instrucciones para ejecutar los proyectos (Node.js)
