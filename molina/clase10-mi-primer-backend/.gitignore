@@ -1,0 +1,10 @@
+# Dependencias (se regeneran con "npm install")
+node_modules/
+
+# Base de datos local (se crea sola al iniciar el servidor)
+datos.db
+*.db
+
+# Variables de entorno y registros
+.env
+*.log
