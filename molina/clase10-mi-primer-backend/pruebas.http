@@ -1,0 +1,83 @@
+# Pruebas de la API de Planifica UTM
+# Se ejecutan con la extensión "REST Client" de Visual Studio Code.
+# Primero inicia el servidor con: node server.js
+
+@baseUrl = http://localhost:3000/api/tareas
+
+### 1. Listar todas las tareas
+GET {{baseUrl}}
+
+### 2. Crear tarea
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "titulo": "Informe de laboratorio",
+  "materia": "Desarrollo Basado en Plataformas",
+  "descripcion": "Documentar la API REST de la práctica",
+  "prioridad": "alta",
+  "estado": "pendiente",
+  "fecha_entrega": "2026-12-20"
+}
+
+### 3. Consultar tarea por ID
+GET {{baseUrl}}/1
+
+### 4. Actualizar tarea por ID
+PUT {{baseUrl}}/1
+Content-Type: application/json
+
+{
+  "titulo": "Informe de laboratorio (final)",
+  "materia": "Desarrollo Basado en Plataformas",
+  "descripcion": "Documentar y probar la API REST",
+  "prioridad": "media",
+  "estado": "en progreso",
+  "fecha_entrega": "2026-12-22"
+}
+
+### 5. Buscar por texto
+GET {{baseUrl}}?buscar=informe
+
+### 6. Filtrar por estado
+GET {{baseUrl}}?estado=en progreso
+
+### 7. Filtrar por prioridad
+GET {{baseUrl}}?prioridad=alta
+
+### 8. Combinar filtros
+GET {{baseUrl}}?estado=pendiente&prioridad=alta&buscar=informe
+
+### 9. Error: datos incompletos (falta la materia) -> 400
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "titulo": "Tarea sin materia"
+}
+
+### 10. Error: prioridad no permitida -> 400
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "titulo": "Tarea",
+  "materia": "Cálculo",
+  "prioridad": "urgente"
+}
+
+### 11. Error: fecha inválida -> 400
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "titulo": "Tarea",
+  "materia": "Cálculo",
+  "fecha_entrega": "2026-02-31"
+}
+
+### 12. Error: tarea que no existe -> 404
+GET {{baseUrl}}/9999
+
+### 13. Eliminar tarea por ID
+DELETE {{baseUrl}}/1
