@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Planifica UTM: organiza tus tareas académicas por materia, prioridad y fecha de entrega.">
+    <title>Planifica UTM</title>
+    <link rel="stylesheet" href="css/estilos.css">
+    <script src="js/app.js" defer></script>
+  </head>
+  <body>
+    <main class="contenedor">
+      <header class="encabezado">
+        <p class="etiqueta">Universidad Técnica de Manabí</p>
+        <h1>Planifica UTM</h1>
+        <p class="introduccion">Registra tus tareas académicas, organízalas por prioridad y no pierdas ninguna fecha de entrega.</p>
+      </header>
+
+      <section class="panel" aria-labelledby="formulario-titulo">
+        <h2 id="formulario-titulo">Nueva tarea</h2>
+        <form id="form-tarea">
+          <input type="hidden" id="tarea-id">
+
+          <label for="titulo">Título</label>
+          <input type="text" id="titulo" name="titulo" maxlength="120" required>
+
+          <label for="materia">Materia</label>
+          <input type="text" id="materia" name="materia" maxlength="120" required>
+
+          <label for="descripcion">Descripción <span>(opcional, máximo 500 caracteres)</span></label>
+          <textarea id="descripcion" name="descripcion" rows="3" maxlength="500"></textarea>
+
+          <div class="fila-campos">
+            <div class="campo">
+              <label for="prioridad">Prioridad</label>
+              <select id="prioridad" name="prioridad">
+                <option value="baja">Baja</option>
+                <option value="media" selected>Media</option>
+                <option value="alta">Alta</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="estado-tarea">Estado</label>
+              <select id="estado-tarea" name="estado">
+                <option value="pendiente" selected>Pendiente</option>
+                <option value="en progreso">En progreso</option>
+                <option value="completada">Completada</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="fecha-entrega">Fecha de entrega <span>(opcional)</span></label>
+              <input type="date" id="fecha-entrega" name="fecha_entrega">
+            </div>
+          </div>
+
+          <div class="acciones-formulario">
+            <button type="submit" id="guardar">Guardar tarea</button>
+            <button type="button" id="cancelar-edicion" class="boton-secundario" hidden>Cancelar edición</button>
+          </div>
+        </form>
+        <p id="estado" class="mensaje" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="catalogo" aria-labelledby="lista-titulo">
+        <div class="titulo-lista">
+          <h2 id="lista-titulo">Mis tareas</h2>
+          <span id="contador" class="contador">0 tareas</span>
+        </div>
+
+        <div class="filtros">
+          <div class="campo">
+            <label for="buscar">Buscar</label>
+            <input type="search" id="buscar" placeholder="Título, materia o descripción">
+          </div>
+          <div class="campo">
+            <label for="filtro-estado">Estado</label>
+            <select id="filtro-estado">
+              <option value="">Todos</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="en progreso">En progreso</option>
+              <option value="completada">Completada</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="filtro-prioridad">Prioridad</label>
+            <select id="filtro-prioridad">
+              <option value="">Todas</option>
+              <option value="baja">Baja</option>
+              <option value="media">Media</option>
+              <option value="alta">Alta</option>
+            </select>
+          </div>
+        </div>
+
+        <ul id="lista-tareas" class="lista-tareas"></ul>
+      </section>
+    </main>
+  </body>
+</html>

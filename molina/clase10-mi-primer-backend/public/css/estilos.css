@@ -1,0 +1,283 @@
+/* Estilos de Planifica UTM */
+
+:root {
+  --verde: #2e7d32;
+  --verde-oscuro: #1b5e20;
+  --fondo: #f4f6f8;
+  --texto: #1f2933;
+  --texto-suave: #52606d;
+  --borde: #d9e2ec;
+  --rojo: #c62828;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, Arial, sans-serif;
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+main {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.encabezado {
+  background: var(--verde);
+  color: #fff;
+  padding: 1.25rem;
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.encabezado h1 {
+  margin: 0.2rem 0;
+}
+
+.etiqueta {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.introduccion {
+  margin: 0;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+}
+
+.panel,
+.catalogo {
+  background: #fff;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+label span {
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+  font-size: 1rem;
+  padding: 0.6rem;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  border: 1px solid var(--borde);
+  border-radius: 0.3rem;
+  background: #fff;
+  color: var(--texto);
+}
+
+.campo {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.fila-campos,
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+}
+
+.filtros {
+  margin-bottom: 1rem;
+}
+
+.acciones-formulario {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+button {
+  background: var(--verde);
+  color: #fff;
+  border: none;
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--verde-oscuro);
+}
+
+.boton-secundario {
+  background: #fff;
+  color: var(--verde);
+  border: 1px solid var(--verde);
+}
+
+.boton-secundario:hover {
+  background: #e8f5e9;
+}
+
+.boton-eliminar {
+  background: var(--rojo);
+}
+
+.boton-eliminar:hover {
+  background: #8e1c1c;
+}
+
+/* Mensajes de éxito y error */
+.mensaje {
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.3rem;
+}
+
+.mensaje:empty {
+  display: none;
+}
+
+.mensaje-exito {
+  background: #e8f5e9;
+  color: var(--verde-oscuro);
+}
+
+.mensaje-error {
+  background: #fdecea;
+  color: var(--rojo);
+}
+
+.titulo-lista {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.titulo-lista h2 {
+  margin: 0;
+}
+
+.contador {
+  background: #e8f5e9;
+  color: var(--verde-oscuro);
+  padding: 0.2rem 0.6rem;
+  border-radius: 1rem;
+  font-size: 0.85rem;
+}
+
+.lista-tareas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lista-tareas li {
+  border: 1px solid var(--borde);
+  margin-bottom: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 0.4rem;
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.tarea-info {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.tarea-titulo {
+  margin: 0;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.tarea-materia,
+.tarea-descripcion,
+.tarea-fecha {
+  margin: 0.25rem 0 0;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.tarea-completada .tarea-titulo {
+  text-decoration: line-through;
+  color: var(--texto-suave);
+}
+
+.etiquetas {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.insignia {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 1rem;
+  background: #e4e7eb;
+}
+
+.prioridad-alta {
+  background: #fdecea;
+  color: var(--rojo);
+}
+
+.prioridad-media {
+  background: #fff4d6;
+  color: #8a5a00;
+}
+
+.prioridad-baja {
+  background: #e3f2fd;
+  color: #0d47a1;
+}
+
+.estado-completada {
+  background: #e8f5e9;
+  color: var(--verde-oscuro);
+}
+
+.tarea-acciones {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.lista-tareas .mensaje-vacio {
+  justify-content: center;
+  text-align: center;
+  color: var(--texto-suave);
+  border-style: dashed;
+  padding: 1.5rem;
+}
