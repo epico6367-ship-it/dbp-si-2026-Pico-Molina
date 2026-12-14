@@ -1,0 +1,78 @@
+INFORME DEL PROYECTO: CATALOGO DE PRODUCTOS
+
+Proyecto: pico/clase10-mi-primer-backend
+Asignatura: Desarrollo Basado en Plataformas - 2026
+Paralelo: A
+Autor de los commits iniciales: Emilio Alejandro Pico Espinales
+
+DESCRIPCION
+
+Aplicacion web para administrar un catalogo e inventario de productos. El
+servidor utiliza Node.js y Express, los datos se guardan en SQLite y la
+interfaz web se comunica con la API REST del proyecto.
+
+FUNCIONALIDADES
+
+- Listar y consultar productos.
+- Crear, editar y eliminar productos.
+- Guardar nombre, descripcion, precio, cantidad en stock y stock minimo.
+- Configurar un limite de alerta independiente para cada producto.
+- Mostrar una alerta visual cuando el stock sea igual o menor al limite
+  configurado.
+- Validar que el precio sea un numero no negativo y que stock y stock minimo
+  sean numeros enteros no negativos.
+- Mantener los productos existentes mediante una migracion automatica de
+  SQLite al iniciar el servidor.
+- Incluir ejemplos de las operaciones de API en pruebas.http.
+
+API DE PRODUCTOS
+
+La API esta disponible en /api/productos:
+
+- GET /api/productos: listar productos.
+- GET /api/productos/:id: consultar un producto.
+- POST /api/productos: crear un producto.
+- PUT /api/productos/:id: actualizar un producto.
+- DELETE /api/productos/:id: eliminar un producto.
+
+Los campos nuevos son stock y stock_minimo. Si no se indican al crear un
+producto, se usan los valores iniciales 0 y 6. En las actualizaciones, omitir
+estos campos conserva los valores guardados.
+
+Los registros anteriores a la funcion de inventario reciben stock 0 y stock
+minimo 6 durante la migracion; se debe editar cada producto para ingresar su
+stock real.
+
+HISTORIAL DE CAMBIOS
+
+Commits iniciales:
+
+1. 61e13a4 - "Implementa las rutas CRUD de productos"
+   Implementacion de los endpoints CRUD y validaciones iniciales de la API.
+
+2. ae0c85e - "Agrega la interfaz web del catalogo de productos"
+   Creacion de la interfaz web para agregar, editar y eliminar productos.
+
+3. 0b4f4f2 - "Agrega paralelo A al README del grupo"
+   Actualizacion de la informacion del curso en el README grupal.
+
+Actualizacion del 13 de diciembre de 2026:
+
+- Se agregaron stock y stock_minimo a la base de datos y a la API.
+- Se incorporo la alerta de bajo stock configurable por producto.
+- Se actualizaron los ejemplos de pruebas de la API.
+- Se documento la migracion y el uso de los nuevos campos.
+
+TECNOLOGIAS
+
+- Node.js y Express.
+- SQLite mediante el paquete sqlite3.
+- HTML, CSS y JavaScript.
+
+EJECUCION
+
+Desde la carpeta pico/clase10-mi-primer-backend:
+
+1. Ejecutar npm install para instalar las dependencias.
+2. Ejecutar npm start para iniciar el servidor.
+3. Abrir http://localhost:3000 en el navegador.

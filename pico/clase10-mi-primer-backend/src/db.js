@@ -11,6 +11,8 @@ const ready = new Promise((resolve, reject) => {
       nombre TEXT NOT NULL,
       descripcion TEXT NOT NULL DEFAULT '',
       precio REAL NOT NULL CHECK (precio >= 0),
+      stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+      stock_minimo INTEGER NOT NULL DEFAULT 6 CHECK (stock_minimo >= 0),
       creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
     )
   `, (error) => {
@@ -18,7 +20,46 @@ const ready = new Promise((resolve, reject) => {
       reject(error);
       return;
     }
-    resolve();
+
+    db.all('PRAGMA table_info(productos)', (columnError, columnas) => {
+      if (columnError) {
+        reject(columnError);
+        return;
+      }
+
+      const existentes = columnas.map((columna) => columna.name);
+      const migraciones = [];
+
+      if (!existentes.includes('stock')) {
+        migraciones.push(
+          'ALTER TABLE productos ADD COLUMN stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0)'
+        );
+      }
+
+      if (!existentes.includes('stock_minimo')) {
+        migraciones.push(
+          'ALTER TABLE productos ADD COLUMN stock_minimo INTEGER NOT NULL DEFAULT 6 CHECK (stock_minimo >= 0)'
+        );
+      }
+
+      const ejecutarMigracion = () => {
+        const sql = migraciones.shift();
+        if (!sql) {
+          resolve();
+          return;
+        }
+
+        db.run(sql, (migrationError) => {
+          if (migrationError) {
+            reject(migrationError);
+            return;
+          }
+          ejecutarMigracion();
+        });
+      };
+
+      ejecutarMigracion();
+    });
   });
 });
 

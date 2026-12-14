@@ -4,6 +4,8 @@ const campoId = document.querySelector('#producto-id');
 const campoNombre = document.querySelector('#nombre');
 const campoDescripcion = document.querySelector('#descripcion');
 const campoPrecio = document.querySelector('#precio');
+const campoStock = document.querySelector('#stock');
+const campoStockMinimo = document.querySelector('#stock-minimo');
 const estado = document.querySelector('#estado');
 const lista = document.querySelector('#lista-productos');
 const contador = document.querySelector('#contador');
@@ -88,6 +90,19 @@ async function pintarProductos() {
     }).format(producto.precio);
     informacion.append(precio);
 
+    const stock = document.createElement('p');
+    stock.className = 'producto-stock';
+    stock.textContent = `Stock: ${producto.stock} unidades · Alerta en ${producto.stock_minimo}`;
+    informacion.append(stock);
+
+    if (producto.stock <= producto.stock_minimo) {
+      const alerta = document.createElement('p');
+      alerta.className = 'stock-bajo';
+      alerta.setAttribute('role', 'status');
+      alerta.textContent = `Alerta: quedan ${producto.stock} unidades (límite: ${producto.stock_minimo}).`;
+      informacion.append(alerta);
+    }
+
     const acciones = document.createElement('div');
     acciones.className = 'producto-acciones';
     acciones.append(
@@ -115,7 +130,9 @@ formulario.addEventListener('submit', async (evento) => {
   const producto = {
     nombre: campoNombre.value.trim(),
     descripcion: campoDescripcion.value.trim(),
-    precio: Number(campoPrecio.value)
+    precio: Number(campoPrecio.value),
+    stock: Number(campoStock.value),
+    stock_minimo: Number(campoStockMinimo.value)
   };
 
   try {
@@ -158,6 +175,8 @@ lista.addEventListener('click', async (evento) => {
     campoNombre.value = producto.nombre;
     campoDescripcion.value = producto.descripcion || '';
     campoPrecio.value = producto.precio;
+    campoStock.value = producto.stock;
+    campoStockMinimo.value = producto.stock_minimo;
     botonGuardar.textContent = 'Actualizar producto';
     botonCancelar.hidden = false;
     estado.textContent = `Editando: ${producto.nombre}`;

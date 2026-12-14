@@ -10,7 +10,9 @@ Content-Type: application/json
 {
   "nombre": "Cuaderno",
   "descripcion": "Cuaderno universitario",
-  "precio": 3.5
+  "precio": 3.5,
+  "stock": 12,
+  "stock_minimo": 6
 }
 
 ### Consultar producto por ID
@@ -23,7 +25,9 @@ Content-Type: application/json
 {
   "nombre": "Cuaderno grande",
   "descripcion": "Cuaderno universitario de 100 hojas",
-  "precio": 4.25
+  "precio": 4.25,
+  "stock": 4,
+  "stock_minimo": 6
 }
 
 ### Eliminar producto por ID

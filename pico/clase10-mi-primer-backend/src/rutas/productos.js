@@ -5,6 +5,8 @@ const router = express.Router();
 
 function validarProducto(req, res, next) {
   const { nombre, descripcion = '', precio } = req.body;
+  const stock = req.body.stock === undefined ? null : req.body.stock;
+  const stockMinimo = req.body.stock_minimo === undefined ? null : req.body.stock_minimo;
 
   if (typeof nombre !== 'string' || nombre.trim() === '') {
     return res.status(400).json({ mensaje: 'El nombre es obligatorio' });
@@ -18,10 +20,20 @@ function validarProducto(req, res, next) {
     return res.status(400).json({ mensaje: 'El precio debe ser un número mayor o igual a 0' });
   }
 
+  if (stock !== null && (!Number.isInteger(stock) || stock < 0)) {
+    return res.status(400).json({ mensaje: 'El stock debe ser un número entero mayor o igual a 0' });
+  }
+
+  if (stockMinimo !== null && (!Number.isInteger(stockMinimo) || stockMinimo < 0)) {
+    return res.status(400).json({ mensaje: 'El stock mínimo debe ser un número entero mayor o igual a 0' });
+  }
+
   req.producto = {
     nombre: nombre.trim(),
     descripcion: descripcion.trim(),
-    precio
+    precio,
+    stock,
+    stock_minimo: stockMinimo
   };
   next();
 }
@@ -48,13 +60,21 @@ router.get('/:id', (req, res) => {
 });
 
 router.post('/', validarProducto, (req, res) => {
-  const { nombre, descripcion, precio } = req.producto;
+  const { nombre, descripcion, precio, stock, stock_minimo } = req.producto;
   const sql = `
-    INSERT INTO productos (nombre, descripcion, precio)
-    VALUES (?, ?, ?)
+    INSERT INTO productos (nombre, descripcion, precio, stock, stock_minimo)
+    VALUES (?, ?, ?, ?, ?)
   `;
 
-  db.run(sql, [nombre, descripcion, precio], function (error) {
+  const valores = [
+    nombre,
+    descripcion,
+    precio,
+    stock === null ? 0 : stock,
+    stock_minimo === null ? 6 : stock_minimo
+  ];
+
+  db.run(sql, valores, function (error) {
     if (error) {
       return res.status(500).json({ mensaje: 'Error al guardar el producto' });
     }
@@ -62,20 +82,23 @@ router.post('/', validarProducto, (req, res) => {
       id: this.lastID,
       nombre,
       descripcion,
-      precio
+      precio,
+      stock: valores[3],
+      stock_minimo: valores[4]
     });
   });
 });
 
 router.put('/:id', validarProducto, (req, res) => {
-  const { nombre, descripcion, precio } = req.producto;
+  const { nombre, descripcion, precio, stock, stock_minimo } = req.producto;
   const sql = `
     UPDATE productos
-    SET nombre = ?, descripcion = ?, precio = ?
+    SET nombre = ?, descripcion = ?, precio = ?,
+        stock = COALESCE(?, stock), stock_minimo = COALESCE(?, stock_minimo)
     WHERE id = ?
   `;
 
-  db.run(sql, [nombre, descripcion, precio, req.params.id], function (error) {
+  db.run(sql, [nombre, descripcion, precio, stock, stock_minimo, req.params.id], function (error) {
     if (error) {
       return res.status(500).json({ mensaje: 'Error al actualizar el producto' });
     }

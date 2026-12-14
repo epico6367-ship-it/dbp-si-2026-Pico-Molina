@@ -26,12 +26,28 @@ button {
   padding: 0.6rem;
 }
 
+small {
+  color: #52606d;
+}
+
 button {
   background: #2e7d32;
   color: #fff;
   border: none;
   border-radius: 0.3rem;
   cursor: pointer;
+}
+
+.producto-stock {
+  margin-bottom: 0;
+}
+
+.stock-bajo {
+  color: #8a1c13;
+  background: #fff0ed;
+  padding: 0.5rem;
+  border-radius: 0.3rem;
+  font-weight: 700;
 }
 
 #lista-productos li {
