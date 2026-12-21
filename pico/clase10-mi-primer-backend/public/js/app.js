@@ -16,6 +16,7 @@ const botonGuardar = document.querySelector('#guardar');
 const botonCancelar = document.querySelector('#cancelar-edicion');
 const formularioLogin = document.querySelector('#form-login');
 const formularioRegistro = document.querySelector('#form-registro');
+const botonAlternarRegistro = document.querySelector('#alternar-registro');
 const formularioBusqueda = document.querySelector('#form-busqueda');
 const campoBusqueda = document.querySelector('#buscar');
 const formulariosCuenta = document.querySelector('#formularios-cuenta');
@@ -95,6 +96,25 @@ function actualizarInterfazSesion() {
     : 'Puedes consultar el catálogo sin iniciar sesión. Inicia sesión para administrar si eres administrador.';
 }
 
+function mostrarRegistro(mostrar) {
+  formularioRegistro.hidden = !mostrar;
+  botonAlternarRegistro.setAttribute('aria-expanded', String(mostrar));
+  botonAlternarRegistro.textContent = mostrar
+    ? '¿Ya tienes cuenta? Iniciar sesión'
+    : '¿No tienes cuenta? Crear cuenta de usuario';
+}
+
+function ocultarContrasenas(formularioCuenta) {
+  formularioCuenta.querySelectorAll('[data-toggle-password]').forEach((boton) => {
+    const campo = document.getElementById(boton.dataset.togglePassword);
+    campo.type = 'password';
+    boton.setAttribute('aria-label', 'Mostrar contraseña');
+    boton.setAttribute('aria-pressed', 'false');
+    boton.querySelector('.icono-ojo').hidden = false;
+    boton.querySelector('.icono-ojo-tachado').hidden = true;
+  });
+}
+
 async function pintarProductos() {
   const productos = await listarProductos();
   lista.replaceChildren();
@@ -168,6 +188,24 @@ async function pintarProductos() {
   });
 }
 
+botonAlternarRegistro.addEventListener('click', () => {
+  const mostrar = formularioRegistro.hidden;
+  mostrarRegistro(mostrar);
+  if (mostrar) document.querySelector('#registro-nombre').focus();
+});
+
+document.querySelectorAll('[data-toggle-password]').forEach((boton) => {
+  boton.addEventListener('click', () => {
+    const campo = document.getElementById(boton.dataset.togglePassword);
+    const mostrar = campo.type === 'password';
+    campo.type = mostrar ? 'text' : 'password';
+    boton.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    boton.setAttribute('aria-pressed', String(mostrar));
+    boton.querySelector('.icono-ojo').hidden = mostrar;
+    boton.querySelector('.icono-ojo-tachado').hidden = !mostrar;
+  });
+});
+
 function limpiarFormulario() {
   formulario.reset();
   campoId.value = '';
@@ -202,6 +240,7 @@ formularioLogin.addEventListener('submit', async (evento) => {
     const datos = await leerRespuesta(respuesta);
     guardarSesion(datos);
     formularioLogin.reset();
+    ocultarContrasenas(formularioLogin);
     estado.textContent = 'Sesión iniciada correctamente.';
     await pintarProductos();
   } catch (error) {
@@ -224,8 +263,10 @@ formularioRegistro.addEventListener('submit', async (evento) => {
     });
     const datos = await leerRespuesta(respuesta);
     formularioRegistro.reset();
+    ocultarContrasenas(formularioRegistro);
     estadoSesion.textContent = `Cuenta creada para ${datos.correo}. Inicia sesión para continuar.`;
     document.querySelector('#login-correo').value = datos.correo;
+    mostrarRegistro(false);
     document.querySelector('#login-password').focus();
   } catch (error) {
     estadoSesion.textContent = error.message;
@@ -237,6 +278,8 @@ botonCerrarSesion.addEventListener('click', () => {
   sessionStorage.removeItem('usuario');
   sessionStorage.removeItem('rol');
   sesion = { token: null, usuario: null, rol: null };
+  ocultarContrasenas(formularioLogin);
+  ocultarContrasenas(formularioRegistro);
   limpiarFormulario();
   actualizarInterfazSesion();
   estado.textContent = 'Sesión cerrada.';

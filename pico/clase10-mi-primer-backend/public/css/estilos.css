@@ -66,8 +66,7 @@ h1 {
 
 .formularios-cuenta {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 form {
@@ -84,6 +83,59 @@ form {
 
 .formularios-cuenta h3 {
   margin-bottom: 0.25rem;
+}
+
+.campo-contrasena {
+  display: flex;
+}
+
+.campo-contrasena input {
+  flex: 1;
+  min-width: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.boton-ojo {
+  display: grid;
+  min-width: 3rem;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  place-items: center;
+  border: 1px solid #829ab1;
+  border-left: 0;
+  border-radius: 0 0.35rem 0.35rem 0;
+  background: #fff;
+  color: #1f2933;
+}
+
+.boton-ojo:hover:not(:disabled) {
+  background: #e4e7eb;
+}
+
+.boton-ojo svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.boton-enlace {
+  justify-self: start;
+  padding: 0.25rem 0;
+  background: transparent;
+  color: #174f20;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.boton-enlace:hover:not(:disabled) {
+  background: transparent;
+  color: #216e2c;
 }
 
 label {

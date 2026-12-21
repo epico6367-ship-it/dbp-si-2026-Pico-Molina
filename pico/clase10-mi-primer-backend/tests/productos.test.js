@@ -71,6 +71,16 @@ describe('caché de la interfaz', () => {
   });
 });
 
+describe('interfaz de acceso', () => {
+  test('muestra el inicio de sesión, registro plegado y controles para contraseñas', async () => {
+    const respuesta = await request(app).get('/').expect(200);
+    expect(respuesta.text).toContain('id="form-login"');
+    expect(respuesta.text).toContain('id="alternar-registro"');
+    expect(respuesta.text).toMatch(/id="form-registro" hidden/);
+    expect(respuesta.text.match(/data-toggle-password=/g)).toHaveLength(2);
+  });
+});
+
 describe('GET /api/productos', () => {
   test('responde 200 con un arreglo y acepta búsqueda/paginación', async () => {
     const respuesta = await request(app).get('/api/productos?buscar=cuaderno&pagina=1&limite=10');
