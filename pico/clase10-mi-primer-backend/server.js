@@ -4,6 +4,24 @@ const { db, listo } = require('./src/db');
 
 const PORT = process.env.PORT || 3000;
 
+async function configurarAdministrador(correo, password) {
+  const correoNormalizado = correo.trim().toLowerCase();
+  const hash = await bcrypt.hash(password, 10);
+
+  await new Promise((resolve, reject) => {
+    db.run(
+      `INSERT INTO usuarios (nombre, correo, password, rol)
+       VALUES ('Administrador', ?, ?, 'admin')
+       ON CONFLICT(correo) DO UPDATE SET
+         nombre = excluded.nombre,
+         password = excluded.password,
+         rol = excluded.rol`,
+      [correoNormalizado, hash],
+      (error) => (error ? reject(error) : resolve())
+    );
+  });
+}
+
 async function iniciarServidor() {
   if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
     throw new Error('JWT_SECRET es obligatorio en producción');
@@ -13,16 +31,7 @@ async function iniciarServidor() {
 
   const { ADMIN_CORREO, ADMIN_PASSWORD } = process.env;
   if (ADMIN_CORREO && ADMIN_PASSWORD) {
-    const correo = ADMIN_CORREO.trim().toLowerCase();
-    const hash = await bcrypt.hash(ADMIN_PASSWORD, 10);
-    await new Promise((resolve, reject) => {
-      db.run(
-        `INSERT OR IGNORE INTO usuarios (nombre, correo, password, rol)
-         VALUES ('Administrador', ?, ?, 'admin')`,
-        [correo, hash],
-        (error) => (error ? reject(error) : resolve())
-      );
-    });
+    await configurarAdministrador(ADMIN_CORREO, ADMIN_PASSWORD);
   }
 
   return app.listen(PORT, () => {
@@ -37,4 +46,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { iniciarServidor };
+module.exports = { configurarAdministrador, iniciarServidor };

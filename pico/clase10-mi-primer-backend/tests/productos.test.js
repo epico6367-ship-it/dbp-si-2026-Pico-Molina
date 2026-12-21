@@ -3,31 +3,20 @@ process.env.JWT_SECRET = 'test-secret-for-isolated-suite';
 const request = require('supertest');
 const app = require('../app');
 const { db, listo } = require('../src/db');
+const { configurarAdministrador } = require('../server');
 
 let tokenAdmin;
 let tokenUsuario;
 let productoCreado;
-
-function ejecutar(sql, parametros = []) {
-  return new Promise((resolve, reject) => {
-    db.run(sql, parametros, function (error) {
-      if (error) {
-        reject(error);
-      } else {
-        resolve(this);
-      }
-    });
-  });
-}
 
 beforeAll(async () => {
   await listo;
 
   await request(app)
     .post('/api/auth/registro')
-    .send({ nombre: 'Admin', correo: 'admin@test.com', password: 'admin12345' })
+    .send({ nombre: 'Admin', correo: 'admin@test.com', password: 'clave-anterior' })
     .expect(201);
-  await ejecutar("UPDATE usuarios SET rol = 'admin' WHERE correo = ?", ['admin@test.com']);
+  await configurarAdministrador('ADMIN@test.com', 'admin12345');
   await request(app)
     .post('/api/auth/registro')
     .send({ nombre: 'Ana', correo: 'ana@test.com', password: 'ana123456' })
@@ -41,6 +30,7 @@ beforeAll(async () => {
     .post('/api/auth/login')
     .send({ correo: 'ana@test.com', password: 'ana123456' })
     .expect(200);
+  expect(respuestaAdmin.body.usuario.rol).toBe('admin');
   tokenAdmin = respuestaAdmin.body.token;
   tokenUsuario = respuestaUsuario.body.token;
 });
@@ -63,6 +53,13 @@ describe('autenticación', () => {
     const respuesta = await request(app)
       .post('/api/auth/login')
       .send({ correo: 'ana@test.com', password: 'incorrecta' });
+    expect(respuesta.status).toBe(401);
+  });
+
+  test('el administrador configurado reemplaza la contraseña anterior del correo', async () => {
+    const respuesta = await request(app)
+      .post('/api/auth/login')
+      .send({ correo: 'admin@test.com', password: 'clave-anterior' });
     expect(respuesta.status).toBe(401);
   });
 });

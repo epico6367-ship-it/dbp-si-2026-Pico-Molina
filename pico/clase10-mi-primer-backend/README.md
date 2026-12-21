@@ -67,7 +67,10 @@ Este monorepo contiene más de una aplicación. Para desplegar el catálogo:
 1. Conecta `epico6367-ship-it/dbp-si-2026-Pico-Molina` en Render.
 2. Usa la rama `main` y establece **Root Directory** en `pico/clase10-mi-primer-backend`.
 3. Selecciona **Docker**; Render detectará el `Dockerfile`.
-4. Configura `ADMIN_CORREO` y `ADMIN_PASSWORD`. El blueprint genera `JWT_SECRET`.
-5. Despliega y prueba la URL asignada.
+4. En **Environment**, configura `JWT_SECRET`, `ADMIN_CORREO` y `ADMIN_PASSWORD`. El blueprint genera `JWT_SECRET` automáticamente si creas el servicio desde `render.yaml`; si ya creaste el servicio manualmente, añade los tres valores en el panel:
+   - `JWT_SECRET`: genera un valor aleatorio largo y privado.
+   - `ADMIN_CORREO`: el correo con el que iniciarás sesión como administrador.
+   - `ADMIN_PASSWORD`: una contraseña segura que tú elijas para ese administrador.
+5. Guarda los cambios, despliega y usa `ADMIN_CORREO` y `ADMIN_PASSWORD` en el formulario **Iniciar sesión**.
 
-El plan gratuito puede dormir tras inactividad y su disco es efímero; SQLite puede reiniciarse en despliegues. Para conservar datos en producción, usa una base gestionada.
+El servidor crea o actualiza la cuenta administradora con esos datos al iniciar. No pongas la contraseña ni el secreto JWT en el código o en GitHub. El plan gratuito puede dormir tras inactividad y su disco es efímero; SQLite puede reiniciarse en despliegues. Para conservar datos en producción, usa una base gestionada.
