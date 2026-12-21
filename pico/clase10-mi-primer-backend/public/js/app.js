@@ -21,6 +21,7 @@ const formularioBusqueda = document.querySelector('#form-busqueda');
 const campoBusqueda = document.querySelector('#buscar');
 const formulariosCuenta = document.querySelector('#formularios-cuenta');
 const panelProducto = document.querySelector('#panel-producto');
+const catalogo = document.querySelector('#catalogo');
 const botonCerrarSesion = document.querySelector('#cerrar-sesion');
 const botonAnterior = document.querySelector('#pagina-anterior');
 const botonSiguiente = document.querySelector('#pagina-siguiente');
@@ -37,7 +38,9 @@ let sesion = {
 async function leerRespuesta(respuesta) {
   const datos = await respuesta.json();
   if (!respuesta.ok) {
-    throw new Error(datos.mensaje || 'Ocurrió un error al procesar la solicitud');
+    const error = new Error(datos.mensaje || 'Ocurrió un error al procesar la solicitud');
+    error.status = respuesta.status;
+    throw error;
   }
   return datos;
 }
@@ -56,7 +59,9 @@ function urlCatalogo() {
 }
 
 async function listarProductos() {
-  return leerRespuesta(await fetch(urlCatalogo()));
+  return leerRespuesta(await fetch(urlCatalogo(), {
+    headers: encabezadosAutorizacion()
+  }));
 }
 
 async function guardarProducto(producto, id) {
@@ -90,10 +95,29 @@ function actualizarInterfazSesion() {
   const autenticado = Boolean(sesion.token && sesion.usuario);
   formulariosCuenta.hidden = autenticado;
   botonCerrarSesion.hidden = !autenticado;
+  catalogo.hidden = !autenticado;
   panelProducto.hidden = sesion.rol !== 'admin';
   estadoSesion.textContent = autenticado
     ? `Sesión iniciada como ${sesion.usuario} (${sesion.rol}).`
-    : 'Puedes consultar el catálogo sin iniciar sesión. Inicia sesión para administrar si eres administrador.';
+    : 'Inicia sesión o crea una cuenta para consultar el catálogo.';
+}
+
+function cerrarSesionLocal(mensaje) {
+  sessionStorage.removeItem('token');
+  sessionStorage.removeItem('usuario');
+  sessionStorage.removeItem('rol');
+  sesion = { token: null, usuario: null, rol: null };
+  actualizarInterfazSesion();
+  estadoSesion.textContent = mensaje;
+}
+
+function mostrarError(error, destino = estado) {
+  if (error.status === 401 && sesion.token) {
+    cerrarSesionLocal('La sesión expiró o dejó de ser válida. Inicia sesión nuevamente.');
+    estado.textContent = '';
+    return;
+  }
+  destino.textContent = error.message;
 }
 
 function mostrarRegistro(mostrar) {
@@ -244,7 +268,7 @@ formularioLogin.addEventListener('submit', async (evento) => {
     estado.textContent = 'Sesión iniciada correctamente.';
     await pintarProductos();
   } catch (error) {
-    estadoSesion.textContent = error.message;
+    mostrarError(error, estadoSesion);
   }
 });
 
@@ -269,23 +293,16 @@ formularioRegistro.addEventListener('submit', async (evento) => {
     mostrarRegistro(false);
     document.querySelector('#login-password').focus();
   } catch (error) {
-    estadoSesion.textContent = error.message;
+    mostrarError(error, estadoSesion);
   }
 });
 
 botonCerrarSesion.addEventListener('click', () => {
-  sessionStorage.removeItem('token');
-  sessionStorage.removeItem('usuario');
-  sessionStorage.removeItem('rol');
-  sesion = { token: null, usuario: null, rol: null };
+  cerrarSesionLocal('Sesión cerrada.');
   ocultarContrasenas(formularioLogin);
   ocultarContrasenas(formularioRegistro);
   limpiarFormulario();
-  actualizarInterfazSesion();
   estado.textContent = 'Sesión cerrada.';
-  pintarProductos().catch((error) => {
-    estado.textContent = error.message;
-  });
 });
 
 formulario.addEventListener('submit', async (evento) => {
@@ -308,7 +325,7 @@ formulario.addEventListener('submit', async (evento) => {
     pagina = 1;
     await pintarProductos();
   } catch (error) {
-    estado.textContent = error.message;
+    mostrarError(error);
   }
 });
 
@@ -322,21 +339,21 @@ formularioBusqueda.addEventListener('submit', (evento) => {
   evento.preventDefault();
   pagina = 1;
   pintarProductos().catch((error) => {
-    estado.textContent = error.message;
+    mostrarError(error);
   });
 });
 
 botonAnterior.addEventListener('click', () => {
   if (pagina > 1) pagina -= 1;
   pintarProductos().catch((error) => {
-    estado.textContent = error.message;
+    mostrarError(error);
   });
 });
 
 botonSiguiente.addEventListener('click', () => {
   if (totalEnPagina === LIMITE) pagina += 1;
   pintarProductos().catch((error) => {
-    estado.textContent = error.message;
+    mostrarError(error);
   });
 });
 
@@ -359,7 +376,9 @@ lista.addEventListener('click', async (evento) => {
       return;
     }
 
-    const producto = await leerRespuesta(await fetch(`${API}/${id}`));
+    const producto = await leerRespuesta(await fetch(`${API}/${id}`, {
+      headers: encabezadosAutorizacion()
+    }));
     campoId.value = producto.id;
     campoNombre.value = producto.nombre;
     campoDescripcion.value = producto.descripcion || '';
@@ -371,11 +390,13 @@ lista.addEventListener('click', async (evento) => {
     estado.textContent = `Editando: ${producto.nombre}`;
     campoNombre.focus();
   } catch (error) {
-    estado.textContent = error.message;
+    mostrarError(error);
   }
 });
 
 actualizarInterfazSesion();
-pintarProductos().catch((error) => {
-  estado.textContent = error.message;
-});
+if (sesion.token && sesion.usuario) {
+  pintarProductos().catch((error) => {
+    mostrarError(error);
+  });
+}

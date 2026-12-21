@@ -11,7 +11,7 @@ npm ci
 npm start
 ```
 
-Abre <http://localhost:3000>. Al iniciar, la aplicación prepara la base SQLite y conserva los productos existentes. Configura `ADMIN_CORREO` y `ADMIN_PASSWORD` en el entorno para crear el administrador inicial. El registro público siempre crea cuentas `usuario`; estas pueden consultar el catálogo, pero no modificarlo.
+Abre <http://localhost:3000>. El catálogo requiere iniciar sesión: el registro crea cuentas `usuario`, que pueden consultar los productos, pero no modificarlos. Solo el administrador puede crear, actualizar o eliminar productos. Al iniciar, la aplicación prepara la base SQLite y conserva los productos existentes. Configura `ADMIN_CORREO` y `ADMIN_PASSWORD` en el entorno para crear o actualizar la cuenta administradora.
 
 En PowerShell, antes de `npm start`:
 
@@ -38,8 +38,8 @@ Jest usa una base SQLite en memoria para que las pruebas no alteren `datos.db`. 
 | --- | --- | --- |
 | POST | `/api/auth/registro` | Público; valida y crea rol `usuario`. |
 | POST | `/api/auth/login` | Público; devuelve JWT con expiración de una hora. |
-| GET | `/api/productos?buscar=cuad&pagina=1&limite=10` | Público; búsqueda y paginación (máximo 100). |
-| GET | `/api/productos/:id` | Público; consulta un producto o responde 404. |
+| GET | `/api/productos?buscar=cuad&pagina=1&limite=10` | Usuario o admin; búsqueda y paginación (máximo 100). |
+| GET | `/api/productos/:id` | Usuario o admin; consulta un producto o responde 404. |
 | POST | `/api/productos` | Admin; crea producto y valida campos. |
 | PUT | `/api/productos/:id` | Admin; actualiza o responde 404. |
 | DELETE | `/api/productos/:id` | Admin; elimina o responde 404. |

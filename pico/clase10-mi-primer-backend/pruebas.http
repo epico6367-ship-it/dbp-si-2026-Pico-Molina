@@ -1,5 +1,6 @@
 @baseUrl = http://localhost:3000
 @api = {{baseUrl}}/api
+@tokenUsuario = reemplazar-por-el-token-del-usuario
 @tokenAdmin = reemplazar-por-el-token-devuelto-por-login
 
 ### Registrar usuario (el registro público siempre asigna rol usuario)
@@ -23,6 +24,7 @@ Content-Type: application/json
 
 ### Listar con búsqueda y paginación
 GET {{api}}/productos?buscar=cuad&pagina=1&limite=10
+Authorization: Bearer {{tokenUsuario}}
 
 ### Crear producto (requiere token de administrador)
 POST {{api}}/productos
@@ -39,6 +41,7 @@ Content-Type: application/json
 
 ### Consultar producto por ID
 GET {{api}}/productos/1
+Authorization: Bearer {{tokenAdmin}}
 
 ### Editar producto por ID (requiere token de administrador)
 PUT {{api}}/productos/1

@@ -72,25 +72,46 @@ describe('caché de la interfaz', () => {
 });
 
 describe('interfaz de acceso', () => {
-  test('muestra el inicio de sesión, registro plegado y controles para contraseñas', async () => {
+  test('oculta el catálogo sin sesión y muestra acceso y registro', async () => {
     const respuesta = await request(app).get('/').expect(200);
     expect(respuesta.text).toContain('id="form-login"');
     expect(respuesta.text).toContain('id="alternar-registro"');
     expect(respuesta.text).toMatch(/id="form-registro" hidden/);
+    expect(respuesta.text).toMatch(/id="catalogo"[^>]*hidden/);
     expect(respuesta.text.match(/data-toggle-password=/g)).toHaveLength(2);
   });
 });
 
 describe('GET /api/productos', () => {
-  test('responde 200 con un arreglo y acepta búsqueda/paginación', async () => {
-    const respuesta = await request(app).get('/api/productos?buscar=cuaderno&pagina=1&limite=10');
-    expect(respuesta.status).toBe(200);
+  test('sin sesión responde 401', async () => {
+    await request(app).get('/api/productos?buscar=cuaderno&pagina=1&limite=10').expect(401);
+  });
+
+  test('un usuario puede consultar el catálogo con búsqueda y paginación', async () => {
+    const respuesta = await request(app)
+      .get('/api/productos?buscar=cuaderno&pagina=1&limite=10')
+      .set('Authorization', `Bearer ${tokenUsuario}`)
+      .expect(200);
     expect(Array.isArray(respuesta.body)).toBe(true);
   });
 
-  test('id inexistente responde 404', async () => {
-    const respuesta = await request(app).get('/api/productos/999999');
-    expect(respuesta.status).toBe(404);
+  test('admin puede consultar el catálogo', async () => {
+    const respuesta = await request(app)
+      .get('/api/productos')
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .expect(200);
+    expect(Array.isArray(respuesta.body)).toBe(true);
+  });
+
+  test('consultar un producto sin sesión responde 401', async () => {
+    await request(app).get('/api/productos/999999').expect(401);
+  });
+
+  test('id inexistente responde 404 a una sesión válida', async () => {
+    await request(app)
+      .get('/api/productos/999999')
+      .set('Authorization', `Bearer ${tokenUsuario}`)
+      .expect(404);
   });
 });
 

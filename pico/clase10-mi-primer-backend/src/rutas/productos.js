@@ -22,7 +22,7 @@ function validar(req, res, next) {
   next();
 }
 
-router.get('/', (req, res, next) => {
+router.get('/', autenticar, (req, res, next) => {
   const pagina = Math.max(Number.parseInt(req.query.pagina, 10) || 1, 1);
   const limite = Math.min(Math.max(Number.parseInt(req.query.limite, 10) || 50, 1), 100);
   const buscar = `%${typeof req.query.buscar === 'string' ? req.query.buscar.trim() : ''}%`;
@@ -43,7 +43,7 @@ router.get('/', (req, res, next) => {
   });
 });
 
-router.get('/:id', (req, res, next) => {
+router.get('/:id', autenticar, (req, res, next) => {
   db.get('SELECT * FROM productos WHERE id = ?', [req.params.id], (error, fila) => {
     if (error) {
       next(error);
