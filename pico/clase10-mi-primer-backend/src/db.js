@@ -1,7 +1,11 @@
 const sqlite3 = require('sqlite3').verbose();
+const fs = require('fs');
 const path = require('path');
 
-const archivo = path.join(__dirname, '..', 'datos.db');
+const archivo = process.env.DB_RUTA || path.join(__dirname, '..', 'datos.db');
+if (archivo !== ':memory:') {
+  fs.mkdirSync(path.dirname(path.resolve(archivo)), { recursive: true });
+}
 const db = new sqlite3.Database(archivo);
 
 const ready = new Promise((resolve, reject) => {
