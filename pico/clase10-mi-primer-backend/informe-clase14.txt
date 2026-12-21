@@ -1,142 +1,170 @@
-INFORME - PRACTICA CLASE 14
+INFORME ACTUALIZADO - PRACTICA CLASE 14
 Catalogo de productos
+Fecha de actualizacion: 2026-12-21
 
 PROYECTO Y URL
 Repositorio: https://github.com/epico6367-ship-it/dbp-si-2026-Pico-Molina
 Carpeta del proyecto: pico/clase10-mi-primer-backend
 Aplicacion publicada: https://practica-ygmk.onrender.com/
 Rama: main
+Commit de la proteccion de catalogo: 8e6e464
 
-RESUMEN DEL TRABAJO
-Se preparo la aplicacion Express y SQLite para la practica de pruebas, seguridad,
-optimizacion y despliegue. Se separo app.js (configuracion Express exportable)
-de server.js (inicializacion y arranque), para que Supertest importe la app sin
-abrir el puerto del servidor.
+RESUMEN
+Se preparo la aplicacion Express y SQLite para cumplir la practica de Clase 14:
+separacion de aplicacion y servidor, pruebas automatizadas con Jest y Supertest,
+control de acceso por JWT y roles, contenedor Docker y despliegue en Render.
 
-Se agregaron registro e inicio de sesion con bcryptjs y JWT con expiracion de una
-hora. El registro publico crea cuentas con rol usuario. Las operaciones de
-creacion, actualizacion y eliminacion de productos requieren rol admin. El
-administrador se configura por variables de entorno; si el correo ya existe,
-el arranque puede actualizar su rol y la contrasena configurada.
+El catalogo requiere iniciar sesion. El registro publico crea cuentas con rol
+usuario: pueden consultar productos, pero no crear, editar ni eliminar. El rol
+admin puede consultar y ejecutar el CRUD. El administrador se provisiona con
+ADMIN_CORREO y ADMIN_PASSWORD; los secretos se configuran en el entorno y no se
+guardan en el codigo ni en este informe.
 
-La API conserva las rutas CRUD de productos y agrega validacion, respuestas JSON
-404, busqueda y paginacion con parametros SQL. Se agrego un indice para el nombre
-del producto, compresion HTTP, cache de un dia para recursos estaticos y una
-politica sin cache para index.html y el JavaScript de sesion/administracion.
+TRABAJO REALIZADO
+1. app.js contiene la configuracion Express, middleware, archivos estaticos y
+   rutas. server.js prepara la base y el administrador, y arranca el servidor.
+   Las pruebas pueden importar app.js sin abrir un puerto de escucha.
+2. src/db.js selecciona SQLite :memory: en NODE_ENV=test, de modo que las
+   pruebas no alteran datos.db. Para ejecucion normal permite DB_RUTA y crea el
+   directorio necesario.
+3. La autenticacion usa bcryptjs para contrasenas y JWT con expiracion. El
+   registro publico asigna rol usuario. Las rutas de escritura requieren token
+   valido y rol admin.
+4. Se agregaron pruebas de integracion y validacion, respuestas JSON para
+   errores, busqueda, paginacion, indice por nombre y manejo de cache.
+5. Se agregaron Dockerfile, .dockerignore y docker-compose.yml. El volumen de
+   Compose persiste SQLite y los secretos se reciben por variables de entorno.
+6. render.yaml documenta el servicio Docker y declara JWT_SECRET,
+   ADMIN_CORREO y ADMIN_PASSWORD como variables del despliegue.
+7. El catalogo se oculta sin sesion tanto en la interfaz como en la API. Usuario
+   consulta en modo lectura; admin puede modificar productos.
 
-La base de datos en pruebas usa SQLite :memory: para no modificar datos.db. La
-base persistente admite DB_RUTA y crea el directorio si hace falta. Se mantuvo la
-migracion de los productos existentes.
+PRUEBAS AUTOMATIZADAS Y RESULTADOS
+Suite completa ejecutada con npm test:
+  2 suites aprobadas; 21 pruebas aprobadas; 0 fallidas.
 
-PRUEBAS Y VERIFICACIONES
-- npm test: 17 pruebas pasaron.
-- npm run test:coverage: 75.39% de cobertura de sentencias y 75.26% de lineas.
-- npm audit: cero vulnerabilidades conocidas.
-- npm ci en la carpeta del proyecto: instalacion limpia; cero vulnerabilidades.
-- Se verifico la pagina publica y una ruta API inexistente, que devuelve 404 JSON.
-- Se agrego una prueba de no-cache para /js/app.js para evitar JavaScript de
-  administracion obsoleto en el navegador.
-- Se configuro Dockerfile, .dockerignore y docker-compose.yml.
-- Se configuro render.yaml y se verifico la aplicacion en Render.
+Cobertura ejecutada con npm run test:coverage:
+  Sentencias: 75.39%
+  Lineas: 75.26%
+  Funciones: 96.87%
+  Ramas: 67.14%
 
-ARCHIVOS PRINCIPALES
-- app.js: configuracion Express y montaje de rutas.
-- server.js: arranque, base de datos y administrador inicial.
-- src/db.js: tablas, migraciones, indice y seleccion de base de datos.
-- src/rutas/auth.js: registro e inicio de sesion.
-- src/rutas/productos.js: CRUD, validacion, roles, busqueda y paginacion.
-- src/auth.js y src/validaciones.js: JWT, autorizacion y reglas de productos.
-- tests/: pruebas unitarias e integracion con Supertest.
-- Dockerfile y docker-compose.yml: contenedor y ejecucion local.
-- render.yaml: configuracion de despliegue.
-- README.md: instrucciones del proyecto.
+Pruebas especificas de roles, ejecutadas sobre una base SQLite en memoria:
+  PASS - Admin crea un producto valido: HTTP 201.
+  PASS - Admin actualiza un producto existente: HTTP 200.
+  PASS - Admin elimina un producto existente: HTTP 200.
+  PASS - Usuario consulta el catalogo con busqueda y paginacion: HTTP 200.
+  PASS - Usuario intenta crear un producto: HTTP 403.
+  PASS - Solicitud de escritura sin token: HTTP 401.
+  PASS - Datos invalidos al crear: HTTP 400.
+  PASS - ID inexistente: HTTP 404.
 
-COMANDOS DE TERMINAL UTILIZADOS
-Instalacion y mantenimiento de dependencias:
-  npm install compression bcryptjs jsonwebtoken
-  npm install --save-dev jest supertest
-  npm install
+La ejecucion focalizada de roles reporto 3 pruebas aprobadas: consulta de
+usuario, denegacion de escritura a usuario y creacion por admin. Las pruebas
+usan cuentas sinteticas y datos aislados; no se modificaron productos ni
+credenciales del sitio de produccion.
+
+COMPROBACION DEL DESPLIEGUE
+Se verifico https://practica-ygmk.onrender.com/:
+  Pagina principal: HTTP 200.
+  Aviso de inicio de sesion presente y catalogo oculto al visitante.
+  GET /api/productos sin token: HTTP 401.
+
+La prueba publica anterior comprueba el acceso sin sesion. Las pruebas de rol
+admin y usuario se ejecutaron localmente con cuentas de prueba; no se usaron ni
+se incluyeron credenciales reales de Render.
+
+DOCKER INSTALADO Y PROBADO
+Docker Desktop se instalo en Windows 11 Pro con winget. Versiones verificadas:
+  Docker Desktop: 4.103.0
+  Docker Engine: 29.10.2
+  Docker Compose: 5.8.1
+
+Se valido la configuracion de Compose y se construyo la imagen
+clase10-mi-primer-backend-web:latest. Se ejecuto un contenedor temporal en el
+puerto 3001 para no interrumpir el servidor local del puerto 3000:
+  Pagina del contenedor: HTTP 200; catalogo oculto.
+  GET /api/productos sin token: HTTP 401.
+El contenedor temporal se detuvo y elimino despues de la prueba; la imagen
+construida queda disponible localmente. El directorio del CLI esta en el PATH
+del sistema; puede ser necesario reiniciar VS Code para que su terminal
+actualice el PATH.
+
+COMANDOS UTILIZADOS
+Desde la carpeta pico/clase10-mi-primer-backend:
   npm ci
-  npm audit
-
-Ejecucion y comprobacion:
   npm start
   npm test
   npm run test:coverage
 
-Git utilizado para actualizar el repositorio:
-  git fetch origin
-  git pull --ff-only origin main
-  git add -- pico/clase10-mi-primer-backend
-  git commit -m "Complete Class 14 catalog practice"
-  git rebase origin/main
-  git push origin main
-
-La implementacion de la practica quedo en el commit 3b2416328f0632772ca4bf5d0698534501156bb3.
-La provision del administrador quedo en el commit 52ee9f0.
-La correccion de cache de la interfaz quedo en el commit c922661.
-
-EJECUCION LOCAL
-Desde la carpeta pico/clase10-mi-primer-backend:
-  npm ci
-  npm start
-
-La pagina local es http://localhost:3000/. Las pruebas usan la base en memoria;
-el servidor local normal usa datos.db, salvo que DB_RUTA indique otra ubicacion.
-
-Para Docker, crear un archivo .env local basado en .env.example, completar valores
-privados y ejecutar:
+Instalacion y comprobacion de Docker:
+  winget install --id Docker.DockerDesktop --exact --accept-package-agreements --accept-source-agreements
+  docker --version
+  docker compose version
+  docker compose config --quiet
+  docker compose build
   docker compose up --build
 
-No ejecutar docker compose si Docker Desktop/Docker Engine no esta instalado.
-En este equipo Docker Desktop no se pudo instalar porque la cuenta de Windows no
-tiene permisos de administrador. El despliegue Docker en Render es independiente
-de esta instalacion local.
+Para validar Compose se usaron valores temporales de prueba en el entorno del
+proceso. No se copiaron secretos reales en los comandos, el informe o Git.
+
+ARCHIVOS PRINCIPALES
+  app.js: configuracion Express y montaje de rutas.
+  server.js: arranque, base de datos y provision del administrador.
+  src/db.js: tablas, migraciones e inicializacion SQLite.
+  src/rutas/auth.js: registro e inicio de sesion.
+  src/rutas/productos.js: catalogo, CRUD, autenticacion y roles.
+  src/auth.js y src/validaciones.js: JWT, permisos y validaciones.
+  tests/: pruebas unitarias y de integracion.
+  Dockerfile, .dockerignore y docker-compose.yml: contenedor local.
+  render.yaml: configuracion del servicio de Render.
+  README.md: instrucciones para pruebas, Docker y Render.
 
 CONFIGURACION DE RENDER
-En Render, el servicio del catalogo debe usar:
+Para el servicio del catalogo:
   Root Directory: pico/clase10-mi-primer-backend
   Dockerfile Path: ./Dockerfile
   Docker Build Context Directory: .
 
-En Environment configurar:
-  JWT_SECRET: secreto largo, privado y generado para el servicio.
-  ADMIN_CORREO: correo que se usara para la cuenta administradora.
+Variables requeridas en Environment:
+  JWT_SECRET: secreto largo, aleatorio y privado.
+  ADMIN_CORREO: correo de la cuenta administradora.
   ADMIN_PASSWORD: contrasena segura de esa cuenta.
 
-Guardar los cambios y esperar que el nuevo despliegue termine. Iniciar sesion de
-nuevo para recibir un JWT con el rol actualizado. El correo y la contrasena
-locales no se comparten automaticamente con Render. Si aparece "Correo o
-contrasena incorrectos", revisar que el login coincida exactamente con
-ADMIN_CORREO y ADMIN_PASSWORD configurados en Render.
+No guardar estos valores en el repositorio. Al cambiar las variables del admin,
+reiniciar o desplegar el servicio para provisionar la cuenta con los valores
+actuales.
 
 SOLUCIONES A LOS PROBLEMAS ENCONTRADOS
-1. Las pruebas no podian importar un servidor que ejecutaba listen(): se separo
-   app.js de server.js.
-2. Las pruebas podian tocar la base real: NODE_ENV=test selecciona SQLite en
-   memoria.
-3. Las rutas publicas de escritura no aplicaban roles: ahora requieren JWT y rol
-   admin; el usuario normal recibe 403.
-4. Una cuenta ya registrada no podia convertirse en administrador con INSERT OR
-   IGNORE: la provision configurada actualiza el rol y la contrasena del correo
-   indicado en ADMIN_CORREO.
-5. Se corrigieron errores de validacion, respuestas 404, consulta y paginacion;
-   se agregaron pruebas de 201, 400, 401, 403, 404 y 409.
-6. La configuracion de Render podia repetir el subdirectorio en el contexto Docker:
-   el contexto correcto es "." cuando Root Directory ya apunta a la carpeta del
-   proyecto.
-7. El acceso local y Render usan bases de datos y variables diferentes. Por eso
-   las credenciales locales no son validas en Render.
-8. Se encontraron vulnerabilidades transitivas de tar, glob y minimatch. Se
-   fijaron versiones mediante overrides en package.json y npm audit quedo en cero.
-9. El navegador podia mostrar una interfaz de administracion antigua por cache:
-   ahora revalida index.html y /js/app.js; una prueba cubre esta respuesta.
+1. Se separo app.js de server.js para que Supertest pruebe Express sin arrancar
+   el servidor de escucha.
+2. Se uso SQLite en memoria durante NODE_ENV=test para proteger datos.db.
+3. Se protegieron las rutas de escritura con JWT y rol admin; un usuario normal
+   recibe 403 y una solicitud sin token recibe 401.
+4. La provision del admin actualiza el rol y la contrasena de la cuenta
+   configurada mediante variables de entorno.
+5. Se incorporaron validaciones, respuestas 400/404, busqueda y paginacion con
+   consultas parametrizadas.
+6. Se agregaron reglas de cache para evitar servir una interfaz de administracion
+   antigua tras una actualizacion.
+7. Para el contenedor local, el contexto correcto es la carpeta del proyecto.
+   Si Root Directory ya apunta a esa carpeta, Docker Build Context Directory
+   debe ser ".".
+8. Docker no estaba instalado. Se instalo Docker Desktop, se valido Compose y se
+   construyo y ejecuto la imagen. Se uso el puerto 3001 para no detener el
+   servidor local que ya ocupaba el 3000.
+9. Render y la ejecucion local pueden usar bases de datos y credenciales
+   distintas; las credenciales locales no se asumen validas en Render.
 
 SEGURIDAD Y LIMITACIONES
-No incluir en GitHub .env, contrasenas, JWT_SECRET ni datos.db. El proyecto ignora
-estos archivos. No se incluyen credenciales de administrador en este informe.
-El almacenamiento SQLite gratuito de Render puede ser efimero; para conservar
-datos entre despliegues se recomienda una base de datos gestionada.
+No incluir .env, contrasenas, JWT_SECRET ni datos.db en GitHub. No se incluyen
+credenciales de administrador en este informe. El registro publico crea solo
+usuarios; no eleva una cuenta a admin.
 
-El servidor local de desarrollo se apago al finalizar esta tarea. El servicio
-publico de Render se deja activo para conservar la URL de presentacion.
+El servicio gratuito de Render puede dormir por inactividad y su almacenamiento
+SQLite puede ser efimero. Para conservar datos de produccion entre despliegues,
+usar almacenamiento persistente compatible o una base de datos gestionada.
+
+Este archivo TXT resume la implementacion y las verificaciones. La rubrica de
+Clase 14 solicita ademas un PDF de evidencias con capturas; este informe TXT no
+lo sustituye.
