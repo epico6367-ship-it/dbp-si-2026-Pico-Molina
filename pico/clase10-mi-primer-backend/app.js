@@ -11,7 +11,8 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public'), {
   maxAge: '1d',
   setHeaders(res, filePath) {
-    if (path.basename(filePath) === 'index.html') {
+    const archivo = path.basename(filePath);
+    if (archivo === 'index.html' || archivo === 'app.js') {
       res.setHeader('Cache-Control', 'no-cache');
     }
   }

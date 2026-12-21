@@ -64,6 +64,13 @@ describe('autenticación', () => {
   });
 });
 
+describe('caché de la interfaz', () => {
+  test('el navegador revalida el JavaScript de sesión y administración', async () => {
+    const respuesta = await request(app).get('/js/app.js').expect(200);
+    expect(respuesta.headers['cache-control']).toBe('no-cache');
+  });
+});
+
 describe('GET /api/productos', () => {
   test('responde 200 con un arreglo y acepta búsqueda/paginación', async () => {
     const respuesta = await request(app).get('/api/productos?buscar=cuaderno&pagina=1&limite=10');
