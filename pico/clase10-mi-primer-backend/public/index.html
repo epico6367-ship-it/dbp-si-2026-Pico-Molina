@@ -16,13 +16,39 @@
         <p class="introduccion">Agrega tus productos, consulta sus precios y mantén el catálogo actualizado.</p>
       </header>
 
-      <section class="panel" aria-labelledby="formulario-titulo">
-        <h2 id="formulario-titulo">Agregar producto</h2>
+      <section class="panel" aria-labelledby="sesion-titulo">
+        <h2 id="sesion-titulo">Cuenta</h2>
+        <p id="sesion-estado" role="status" aria-live="polite">Puedes consultar el catálogo sin iniciar sesión.</p>
+        <div id="formularios-cuenta" class="formularios-cuenta">
+          <form id="form-login">
+            <h3>Iniciar sesión</h3>
+            <label for="login-correo">Correo</label>
+            <input type="email" id="login-correo" autocomplete="username" required>
+            <label for="login-password">Contraseña</label>
+            <input type="password" id="login-password" autocomplete="current-password" required>
+            <button type="submit">Ingresar</button>
+          </form>
+          <form id="form-registro">
+            <h3>Crear cuenta de usuario</h3>
+            <label for="registro-nombre">Nombre</label>
+            <input type="text" id="registro-nombre" maxlength="100" autocomplete="name" required>
+            <label for="registro-correo">Correo</label>
+            <input type="email" id="registro-correo" autocomplete="email" required>
+            <label for="registro-password">Contraseña (mínimo 8 caracteres)</label>
+            <input type="password" id="registro-password" minlength="8" maxlength="72" autocomplete="new-password" required>
+            <button type="submit">Registrarme</button>
+          </form>
+        </div>
+        <button type="button" id="cerrar-sesion" class="boton-secundario" hidden>Cerrar sesión</button>
+      </section>
+
+      <section class="panel" id="panel-producto" aria-labelledby="formulario-titulo" data-admin-only hidden>
+        <h2 id="formulario-titulo">Administrar productos</h2>
         <form id="form-producto">
           <input type="hidden" id="producto-id">
 
           <label for="nombre">Nombre</label>
-          <input type="text" id="nombre" name="nombre" maxlength="120" required>
+          <input type="text" id="nombre" name="nombre" minlength="3" maxlength="120" required>
 
           <label for="descripcion">Descripción <span>(opcional)</span></label>
           <textarea id="descripcion" name="descripcion" rows="3" maxlength="500"></textarea>
@@ -42,15 +68,26 @@
             <button type="button" id="cancelar-edicion" class="boton-secundario" hidden>Cancelar edición</button>
           </div>
         </form>
-        <p id="estado" role="status" aria-live="polite"></p>
       </section>
+
+      <p id="estado" class="estado" role="status" aria-live="polite"></p>
 
       <section class="catalogo" aria-labelledby="lista-titulo">
         <div class="titulo-lista">
           <h2 id="lista-titulo">Catálogo actual</h2>
           <span id="contador" class="contador">0 productos</span>
         </div>
+        <form id="form-busqueda" class="busqueda">
+          <label for="buscar">Buscar por nombre</label>
+          <input type="search" id="buscar" name="buscar">
+          <button type="submit">Buscar</button>
+        </form>
         <ul id="lista-productos" class="lista-productos"></ul>
+        <nav class="paginacion" aria-label="Paginación del catálogo">
+          <button type="button" id="pagina-anterior" class="boton-secundario" disabled>Anterior</button>
+          <span id="pagina-actual" aria-live="polite">Página 1</span>
+          <button type="button" id="pagina-siguiente" class="boton-secundario" disabled>Siguiente</button>
+        </nav>
       </section>
     </main>
   </body>

@@ -1,33 +1,73 @@
 # Catálogo de productos
 
-API CRUD de productos con Express y SQLite.
+Aplicación Express y SQLite para consultar un catálogo y administrar productos con roles.
 
-## Ejecutar localmente con Node.js
+## Ejecutar localmente
 
-```bash
-npm install
+Requiere Node.js 24 o superior.
+
+```powershell
+npm ci
 npm start
 ```
 
-La aplicación queda disponible en `http://localhost:3000`.
+Abre <http://localhost:3000>. Al iniciar, la aplicación prepara la base SQLite y conserva los productos existentes. Configura `ADMIN_CORREO` y `ADMIN_PASSWORD` en el entorno para crear el administrador inicial. El registro público siempre crea cuentas `usuario`; estas pueden consultar el catálogo, pero no modificarlo.
 
-## Ejecutar con Docker
+En PowerShell, antes de `npm start`:
 
-Requiere Docker con Docker Compose.
+```powershell
+$env:JWT_SECRET = "un-secreto-aleatorio-largo"
+$env:ADMIN_CORREO = "admin@example.com"
+$env:ADMIN_PASSWORD = "una-clave-segura"
+```
 
-```bash
+`JWT_SECRET` es obligatorio en producción. No publiques los secretos ni el archivo `.env`.
+
+## Pruebas
+
+```powershell
+npm test
+npm run test:coverage
+```
+
+Jest usa una base SQLite en memoria para que las pruebas no alteren `datos.db`. La suite comprueba respuestas 201, 400, 401, 403, 404 y 409.
+
+## API
+
+| Método | Ruta | Acceso |
+| --- | --- | --- |
+| POST | `/api/auth/registro` | Público; valida y crea rol `usuario`. |
+| POST | `/api/auth/login` | Público; devuelve JWT con expiración de una hora. |
+| GET | `/api/productos?buscar=cuad&pagina=1&limite=10` | Público; búsqueda y paginación (máximo 100). |
+| GET | `/api/productos/:id` | Público; consulta un producto o responde 404. |
+| POST | `/api/productos` | Admin; crea producto y valida campos. |
+| PUT | `/api/productos/:id` | Admin; actualiza o responde 404. |
+| DELETE | `/api/productos/:id` | Admin; elimina o responde 404. |
+
+Las rutas de administración requieren `Authorization: Bearer <token>`. Las consultas SQL usan parámetros `?`.
+
+## Docker
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Edita `.env` con secretos propios y ejecuta:
+
+```powershell
 docker compose up --build
 ```
 
-Abra `http://localhost:3000`. Compose conserva la base SQLite en un volumen llamado `catalogo_datos`. Para detener el servicio, use `Ctrl+C`.
+Compose sirve la aplicación en <http://localhost:3000> y conserva la base en un volumen local.
 
-## Desplegar en Render
+## Render
 
-El repositorio contiene dos proyectos; configure el servicio para que construya desde la carpeta de este proyecto:
+Este monorepo contiene más de una aplicación. Para desplegar el catálogo:
 
-1. En Render, elija **New + → Web Service** e importe `epico6367-ship-it/dbp-si-2026-Pico-Molina`.
-2. Use la rama `main` y establezca **Root Directory** como `pico/clase10-mi-primer-backend`.
-3. Seleccione **Docker** como entorno y cree el servicio. Render detectará el `Dockerfile` de esta carpeta.
-4. Al finalizar el despliegue, abra la URL `onrender.com` asignada y pruebe la web y la API.
+1. Conecta `epico6367-ship-it/dbp-si-2026-Pico-Molina` en Render.
+2. Usa la rama `main` y establece **Root Directory** en `pico/clase10-mi-primer-backend`.
+3. Selecciona **Docker**; Render detectará el `Dockerfile`.
+4. Configura `ADMIN_CORREO` y `ADMIN_PASSWORD`. El blueprint genera `JWT_SECRET`.
+5. Despliega y prueba la URL asignada.
 
-El servidor usa `PORT` cuando lo proporciona la plataforma. No requiere secretos de entorno: este catálogo no implementa autenticación. SQLite en el plan gratuito de Render usa almacenamiento efímero; los datos pueden reiniciarse al desplegar o reiniciar el servicio. El volumen de Docker Compose solo conserva datos en ejecución local.
+El plan gratuito puede dormir tras inactividad y su disco es efímero; SQLite puede reiniciarse en despliegues. Para conservar datos en producción, usa una base gestionada.

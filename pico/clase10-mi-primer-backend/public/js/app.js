@@ -1,4 +1,6 @@
 const API = '/api/productos';
+const AUTH = '/api/auth';
+const LIMITE = 10;
 const formulario = document.querySelector('#form-producto');
 const campoId = document.querySelector('#producto-id');
 const campoNombre = document.querySelector('#nombre');
@@ -7,10 +9,29 @@ const campoPrecio = document.querySelector('#precio');
 const campoStock = document.querySelector('#stock');
 const campoStockMinimo = document.querySelector('#stock-minimo');
 const estado = document.querySelector('#estado');
+const estadoSesion = document.querySelector('#sesion-estado');
 const lista = document.querySelector('#lista-productos');
 const contador = document.querySelector('#contador');
 const botonGuardar = document.querySelector('#guardar');
 const botonCancelar = document.querySelector('#cancelar-edicion');
+const formularioLogin = document.querySelector('#form-login');
+const formularioRegistro = document.querySelector('#form-registro');
+const formularioBusqueda = document.querySelector('#form-busqueda');
+const campoBusqueda = document.querySelector('#buscar');
+const formulariosCuenta = document.querySelector('#formularios-cuenta');
+const panelProducto = document.querySelector('#panel-producto');
+const botonCerrarSesion = document.querySelector('#cerrar-sesion');
+const botonAnterior = document.querySelector('#pagina-anterior');
+const botonSiguiente = document.querySelector('#pagina-siguiente');
+const paginaActual = document.querySelector('#pagina-actual');
+
+let pagina = 1;
+let totalEnPagina = 0;
+let sesion = {
+  token: sessionStorage.getItem('token'),
+  usuario: sessionStorage.getItem('usuario'),
+  rol: sessionStorage.getItem('rol')
+};
 
 async function leerRespuesta(respuesta) {
   const datos = await respuesta.json();
@@ -20,22 +41,37 @@ async function leerRespuesta(respuesta) {
   return datos;
 }
 
+function encabezadosAutorizacion() {
+  return sesion.token ? { Authorization: `Bearer ${sesion.token}` } : {};
+}
+
+function urlCatalogo() {
+  const parametros = new URLSearchParams({
+    pagina: String(pagina),
+    limite: String(LIMITE),
+    buscar: campoBusqueda.value.trim()
+  });
+  return `${API}?${parametros}`;
+}
+
 async function listarProductos() {
-  const respuesta = await fetch(API);
-  return leerRespuesta(respuesta);
+  return leerRespuesta(await fetch(urlCatalogo()));
 }
 
 async function guardarProducto(producto, id) {
   const respuesta = await fetch(id ? `${API}/${id}` : API, {
     method: id ? 'PUT' : 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...encabezadosAutorizacion() },
     body: JSON.stringify(producto)
   });
   return leerRespuesta(respuesta);
 }
 
 async function eliminarProducto(id) {
-  const respuesta = await fetch(`${API}/${id}`, { method: 'DELETE' });
+  const respuesta = await fetch(`${API}/${id}`, {
+    method: 'DELETE',
+    headers: encabezadosAutorizacion()
+  });
   return leerRespuesta(respuesta);
 }
 
@@ -49,15 +85,31 @@ function crearBoton(texto, accion, id, clase = '') {
   return boton;
 }
 
+function actualizarInterfazSesion() {
+  const autenticado = Boolean(sesion.token && sesion.usuario);
+  formulariosCuenta.hidden = autenticado;
+  botonCerrarSesion.hidden = !autenticado;
+  panelProducto.hidden = sesion.rol !== 'admin';
+  estadoSesion.textContent = autenticado
+    ? `Sesión iniciada como ${sesion.usuario} (${sesion.rol}).`
+    : 'Puedes consultar el catálogo sin iniciar sesión. Inicia sesión para administrar si eres administrador.';
+}
+
 async function pintarProductos() {
   const productos = await listarProductos();
   lista.replaceChildren();
   contador.textContent = `${productos.length} ${productos.length === 1 ? 'producto' : 'productos'}`;
+  paginaActual.textContent = `Página ${pagina}`;
+  totalEnPagina = productos.length;
+  botonAnterior.disabled = pagina === 1;
+  botonSiguiente.disabled = productos.length < LIMITE;
 
   if (productos.length === 0) {
     const vacio = document.createElement('li');
     vacio.className = 'mensaje-vacio';
-    vacio.textContent = 'Aún no hay productos. Agrega el primero usando el formulario.';
+    vacio.textContent = pagina === 1
+      ? 'No hay productos que coincidan con la búsqueda.'
+      : 'No hay más productos en esta página.';
     lista.append(vacio);
     return;
   }
@@ -72,7 +124,6 @@ async function pintarProductos() {
     const nombre = document.createElement('h3');
     nombre.className = 'producto-nombre';
     nombre.textContent = producto.nombre;
-
     informacion.append(nombre);
 
     if (producto.descripcion) {
@@ -103,14 +154,16 @@ async function pintarProductos() {
       informacion.append(alerta);
     }
 
-    const acciones = document.createElement('div');
-    acciones.className = 'producto-acciones';
-    acciones.append(
-      crearBoton('Editar', 'editar', producto.id),
-      crearBoton('Eliminar', 'eliminar', producto.id, 'boton-eliminar')
-    );
-
-    item.append(informacion, acciones);
+    item.append(informacion);
+    if (sesion.rol === 'admin') {
+      const acciones = document.createElement('div');
+      acciones.className = 'producto-acciones';
+      acciones.append(
+        crearBoton('Editar', 'editar', producto.id),
+        crearBoton('Eliminar', 'eliminar', producto.id, 'boton-eliminar')
+      );
+      item.append(acciones);
+    }
     lista.append(item);
   });
 }
@@ -121,6 +174,76 @@ function limpiarFormulario() {
   botonGuardar.textContent = 'Guardar producto';
   botonCancelar.hidden = true;
 }
+
+function guardarSesion(datos) {
+  sesion = {
+    token: datos.token,
+    usuario: datos.usuario.nombre,
+    rol: datos.usuario.rol
+  };
+  sessionStorage.setItem('token', sesion.token);
+  sessionStorage.setItem('usuario', sesion.usuario);
+  sessionStorage.setItem('rol', sesion.rol);
+  actualizarInterfazSesion();
+}
+
+formularioLogin.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  estadoSesion.textContent = '';
+  try {
+    const respuesta = await fetch(`${AUTH}/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        correo: document.querySelector('#login-correo').value.trim(),
+        password: document.querySelector('#login-password').value
+      })
+    });
+    const datos = await leerRespuesta(respuesta);
+    guardarSesion(datos);
+    formularioLogin.reset();
+    estado.textContent = 'Sesión iniciada correctamente.';
+    await pintarProductos();
+  } catch (error) {
+    estadoSesion.textContent = error.message;
+  }
+});
+
+formularioRegistro.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  estadoSesion.textContent = '';
+  try {
+    const respuesta = await fetch(`${AUTH}/registro`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nombre: document.querySelector('#registro-nombre').value.trim(),
+        correo: document.querySelector('#registro-correo').value.trim(),
+        password: document.querySelector('#registro-password').value
+      })
+    });
+    const datos = await leerRespuesta(respuesta);
+    formularioRegistro.reset();
+    estadoSesion.textContent = `Cuenta creada para ${datos.correo}. Inicia sesión para continuar.`;
+    document.querySelector('#login-correo').value = datos.correo;
+    document.querySelector('#login-password').focus();
+  } catch (error) {
+    estadoSesion.textContent = error.message;
+  }
+});
+
+botonCerrarSesion.addEventListener('click', () => {
+  sessionStorage.removeItem('token');
+  sessionStorage.removeItem('usuario');
+  sessionStorage.removeItem('rol');
+  sesion = { token: null, usuario: null, rol: null };
+  limpiarFormulario();
+  actualizarInterfazSesion();
+  estado.textContent = 'Sesión cerrada.';
+  pintarProductos().catch((error) => {
+    estado.textContent = error.message;
+  });
+});
 
 formulario.addEventListener('submit', async (evento) => {
   evento.preventDefault();
@@ -139,6 +262,7 @@ formulario.addEventListener('submit', async (evento) => {
     await guardarProducto(producto, id);
     estado.textContent = id ? 'Producto actualizado correctamente.' : 'Producto creado correctamente.';
     limpiarFormulario();
+    pagina = 1;
     await pintarProductos();
   } catch (error) {
     estado.textContent = error.message;
@@ -149,6 +273,28 @@ botonCancelar.addEventListener('click', () => {
   limpiarFormulario();
   estado.textContent = 'Edición cancelada.';
   campoNombre.focus();
+});
+
+formularioBusqueda.addEventListener('submit', (evento) => {
+  evento.preventDefault();
+  pagina = 1;
+  pintarProductos().catch((error) => {
+    estado.textContent = error.message;
+  });
+});
+
+botonAnterior.addEventListener('click', () => {
+  if (pagina > 1) pagina -= 1;
+  pintarProductos().catch((error) => {
+    estado.textContent = error.message;
+  });
+});
+
+botonSiguiente.addEventListener('click', () => {
+  if (totalEnPagina === LIMITE) pagina += 1;
+  pintarProductos().catch((error) => {
+    estado.textContent = error.message;
+  });
 });
 
 lista.addEventListener('click', async (evento) => {
@@ -186,6 +332,7 @@ lista.addEventListener('click', async (evento) => {
   }
 });
 
+actualizarInterfazSesion();
 pintarProductos().catch((error) => {
   estado.textContent = error.message;
 });

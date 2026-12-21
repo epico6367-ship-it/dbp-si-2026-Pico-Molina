@@ -1,10 +1,32 @@
-@baseUrl = http://localhost:3000/api/productos
+@baseUrl = http://localhost:3000
+@api = {{baseUrl}}/api
+@tokenAdmin = reemplazar-por-el-token-devuelto-por-login
 
-### Listar productos
-GET {{baseUrl}}
+### Registrar usuario (el registro público siempre asigna rol usuario)
+POST {{api}}/auth/registro
+Content-Type: application/json
 
-### Crear producto
-POST {{baseUrl}}
+{
+  "nombre": "Ana",
+  "correo": "ana@example.com",
+  "password": "ana123456"
+}
+
+### Iniciar sesión
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "ana@example.com",
+  "password": "ana123456"
+}
+
+### Listar con búsqueda y paginación
+GET {{api}}/productos?buscar=cuad&pagina=1&limite=10
+
+### Crear producto (requiere token de administrador)
+POST {{api}}/productos
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
@@ -16,10 +38,11 @@ Content-Type: application/json
 }
 
 ### Consultar producto por ID
-GET {{baseUrl}}/1
+GET {{api}}/productos/1
 
-### Editar producto por ID
-PUT {{baseUrl}}/1
+### Editar producto por ID (requiere token de administrador)
+PUT {{api}}/productos/1
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
@@ -30,5 +53,6 @@ Content-Type: application/json
   "stock_minimo": 6
 }
 
-### Eliminar producto por ID
-DELETE {{baseUrl}}/1
+### Eliminar producto por ID (requiere token de administrador)
+DELETE {{api}}/productos/1
+Authorization: Bearer {{tokenAdmin}}

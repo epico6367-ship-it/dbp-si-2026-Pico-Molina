@@ -1,56 +1,53 @@
 const express = require('express');
 const { db } = require('../db');
+const { autenticar, requiereRol } = require('../auth');
+const { validarProducto } = require('../validaciones');
 
 const router = express.Router();
 
-function validarProducto(req, res, next) {
-  const { nombre, descripcion = '', precio } = req.body;
-  const stock = req.body.stock === undefined ? null : req.body.stock;
-  const stockMinimo = req.body.stock_minimo === undefined ? null : req.body.stock_minimo;
-
-  if (typeof nombre !== 'string' || nombre.trim() === '') {
-    return res.status(400).json({ mensaje: 'El nombre es obligatorio' });
-  }
-
-  if (typeof descripcion !== 'string') {
-    return res.status(400).json({ mensaje: 'La descripción debe ser texto' });
-  }
-
-  if (typeof precio !== 'number' || !Number.isFinite(precio) || precio < 0) {
-    return res.status(400).json({ mensaje: 'El precio debe ser un número mayor o igual a 0' });
-  }
-
-  if (stock !== null && (!Number.isInteger(stock) || stock < 0)) {
-    return res.status(400).json({ mensaje: 'El stock debe ser un número entero mayor o igual a 0' });
-  }
-
-  if (stockMinimo !== null && (!Number.isInteger(stockMinimo) || stockMinimo < 0)) {
-    return res.status(400).json({ mensaje: 'El stock mínimo debe ser un número entero mayor o igual a 0' });
+function validar(req, res, next) {
+  const cuerpo = req.body || {};
+  const errores = validarProducto(cuerpo);
+  if (errores.length > 0) {
+    return res.status(400).json({ mensaje: errores.join('. ') });
   }
 
   req.producto = {
-    nombre: nombre.trim(),
-    descripcion: descripcion.trim(),
-    precio,
-    stock,
-    stock_minimo: stockMinimo
+    nombre: cuerpo.nombre.trim(),
+    descripcion: (cuerpo.descripcion || '').trim(),
+    precio: cuerpo.precio,
+    stock: cuerpo.stock === undefined ? 0 : cuerpo.stock,
+    stock_minimo: cuerpo.stock_minimo === undefined ? 6 : cuerpo.stock_minimo
   };
   next();
 }
 
-router.get('/', (req, res) => {
-  db.all('SELECT * FROM productos ORDER BY id DESC', [], (error, filas) => {
+router.get('/', (req, res, next) => {
+  const pagina = Math.max(Number.parseInt(req.query.pagina, 10) || 1, 1);
+  const limite = Math.min(Math.max(Number.parseInt(req.query.limite, 10) || 50, 1), 100);
+  const buscar = `%${typeof req.query.buscar === 'string' ? req.query.buscar.trim() : ''}%`;
+  const desde = (pagina - 1) * limite;
+  const sql = `
+    SELECT * FROM productos
+    WHERE nombre LIKE ?
+    ORDER BY id DESC
+    LIMIT ? OFFSET ?
+  `;
+
+  db.all(sql, [buscar, limite, desde], (error, filas) => {
     if (error) {
-      return res.status(500).json({ mensaje: 'Error al consultar el catálogo' });
+      next(error);
+      return;
     }
     res.json(filas);
   });
 });
 
-router.get('/:id', (req, res) => {
+router.get('/:id', (req, res, next) => {
   db.get('SELECT * FROM productos WHERE id = ?', [req.params.id], (error, fila) => {
     if (error) {
-      return res.status(500).json({ mensaje: 'Error al consultar el producto' });
+      next(error);
+      return;
     }
     if (!fila) {
       return res.status(404).json({ mensaje: 'Producto no encontrado' });
@@ -59,48 +56,41 @@ router.get('/:id', (req, res) => {
   });
 });
 
-router.post('/', validarProducto, (req, res) => {
+router.post('/', autenticar, requiereRol('admin'), validar, (req, res, next) => {
   const { nombre, descripcion, precio, stock, stock_minimo } = req.producto;
   const sql = `
     INSERT INTO productos (nombre, descripcion, precio, stock, stock_minimo)
     VALUES (?, ?, ?, ?, ?)
   `;
 
-  const valores = [
-    nombre,
-    descripcion,
-    precio,
-    stock === null ? 0 : stock,
-    stock_minimo === null ? 6 : stock_minimo
-  ];
-
-  db.run(sql, valores, function (error) {
+  db.run(sql, [nombre, descripcion, precio, stock, stock_minimo], function (error) {
     if (error) {
-      return res.status(500).json({ mensaje: 'Error al guardar el producto' });
+      next(error);
+      return;
     }
     res.status(201).json({
       id: this.lastID,
       nombre,
       descripcion,
       precio,
-      stock: valores[3],
-      stock_minimo: valores[4]
+      stock,
+      stock_minimo
     });
   });
 });
 
-router.put('/:id', validarProducto, (req, res) => {
+router.put('/:id', autenticar, requiereRol('admin'), validar, (req, res, next) => {
   const { nombre, descripcion, precio, stock, stock_minimo } = req.producto;
   const sql = `
     UPDATE productos
-    SET nombre = ?, descripcion = ?, precio = ?,
-        stock = COALESCE(?, stock), stock_minimo = COALESCE(?, stock_minimo)
+    SET nombre = ?, descripcion = ?, precio = ?, stock = ?, stock_minimo = ?
     WHERE id = ?
   `;
 
   db.run(sql, [nombre, descripcion, precio, stock, stock_minimo, req.params.id], function (error) {
     if (error) {
-      return res.status(500).json({ mensaje: 'Error al actualizar el producto' });
+      next(error);
+      return;
     }
     if (this.changes === 0) {
       return res.status(404).json({ mensaje: 'Producto no encontrado' });
@@ -109,10 +99,11 @@ router.put('/:id', validarProducto, (req, res) => {
   });
 });
 
-router.delete('/:id', (req, res) => {
+router.delete('/:id', autenticar, requiereRol('admin'), (req, res, next) => {
   db.run('DELETE FROM productos WHERE id = ?', [req.params.id], function (error) {
     if (error) {
-      return res.status(500).json({ mensaje: 'Error al eliminar el producto' });
+      next(error);
+      return;
     }
     if (this.changes === 0) {
       return res.status(404).json({ mensaje: 'Producto no encontrado' });

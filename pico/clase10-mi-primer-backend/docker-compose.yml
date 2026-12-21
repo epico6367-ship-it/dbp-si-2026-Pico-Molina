@@ -4,10 +4,14 @@ services:
     ports:
       - "3000:3000"
     environment:
+      NODE_ENV: production
       PORT: 3000
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+      ADMIN_CORREO: ${ADMIN_CORREO:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       DB_RUTA: /app/datos/datos.db
     volumes:
-      - catalogo_datos:/app/datos
+      - datos-app:/app/datos
 
 volumes:
-  catalogo_datos:
+  datos-app:
