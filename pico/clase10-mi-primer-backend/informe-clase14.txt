@@ -2,6 +2,12 @@ INFORME ACTUALIZADO - PRACTICA CLASE 14
 Catalogo de productos
 Fecha de actualizacion: 2026-12-21
 
+INTEGRANTES
+CEDEÑO CHINGA WILTER DAVID
+SALAZAR CENTENO CRISTHIAN SEBASTIAN
+PICO ESPINALES EMILIO ALEJANDRO
+MOLINA CHAVEZ YEREMY ZAMIR
+
 PROYECTO Y URL
 Repositorio: https://github.com/epico6367-ship-it/dbp-si-2026-Pico-Molina
 Carpeta del proyecto: pico/clase10-mi-primer-backend
